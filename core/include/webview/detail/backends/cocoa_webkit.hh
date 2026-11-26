@@ -102,8 +102,7 @@ using namespace webkit;
 
 class cocoa_wkwebview_engine : public engine_base {
 public:
-  cocoa_wkwebview_engine(bool debug, void *window)
-      : engine_base{!window} {
+  cocoa_wkwebview_engine(bool debug, void *window) : engine_base{!window} {
     ensure_cocoa_frameworks_loaded();
     m_app = NSApplication_get_sharedApplication();
     window_init(window);
