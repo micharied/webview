@@ -69,7 +69,7 @@ The [GTK][gtk] and [WebKitGTK][webkitgtk] libraries are required for development
     * `gtk+-3.0 webkit2gtk-4.0`
   * Link libraries: `dl`
 * macOS:
-  * Link frameworks: `WebKit`
+  * Link frameworks: `Cocoa`, `WebKit`
   * Link libraries: `dl`
 * Windows:
   * [WebView2 from NuGet](https://www.nuget.org/packages/Microsoft.Web.WebView2).
@@ -238,7 +238,7 @@ Build the project on your chosen platform.
 
 <details>
   <summary>macOS</summary>
-  <pre><code>c++ main.cc -O2 --std=c++11 -Ilibs -framework WebKit -ldl -o example</code></pre>
+  <pre><code>c++ main.cc -O2 --std=c++11 -Ilibs -framework Cocoa -framework WebKit -ldl -o example</code></pre>
 </details>
 
 <details>
