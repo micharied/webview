@@ -50,7 +50,6 @@
 #include "../user_script.hh"
 
 #include <atomic>
-#include <dlfcn.h>
 #include <functional>
 #include <list>
 #include <memory>
@@ -62,16 +61,12 @@ namespace webview {
 namespace detail {
 
 namespace {
-inline void ensure_cocoa_frameworks_loaded() {
-  static const bool loaded = [] {
-    dlopen("/System/Library/Frameworks/Cocoa.framework/Cocoa",
-           RTLD_LAZY | RTLD_LOCAL);
-    dlopen("/System/Library/Frameworks/WebKit.framework/WebKit",
-           RTLD_LAZY | RTLD_LOCAL);
-    return true;
-  }();
-  (void)loaded;
-}
+// Keeps Cocoa/WebKit linked under -dead_strip_dylibs, since the rest of
+// this backend only touches them via the ObjC runtime.
+extern "C" void *OBJC_CLASS_$_NSApplication;
+extern "C" void *OBJC_CLASS_$_WKWebView;
+__attribute__((used)) const void *const webview_keep_cocoa_frameworks[] = {
+    &OBJC_CLASS_$_NSApplication, &OBJC_CLASS_$_WKWebView};
 } // namespace
 
 class user_script::impl {
@@ -102,9 +97,7 @@ using namespace webkit;
 
 class cocoa_wkwebview_engine : public engine_base {
 public:
-  cocoa_wkwebview_engine(bool debug, void *window)
-      : engine_base{!window} {
-    ensure_cocoa_frameworks_loaded();
+  cocoa_wkwebview_engine(bool debug, void *window) : engine_base{!window} {
     m_app = NSApplication_get_sharedApplication();
     window_init(window);
     window_settings(debug);
